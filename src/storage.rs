@@ -57,11 +57,73 @@ pub fn assets_dir() -> PathBuf {
     project_root_dir().join("assets")
 }
 
-/// 返回项目内的 `./data` 数据目录并自动确保目录存在
+fn fallback_user_data_dir() -> PathBuf {
+    #[cfg(target_os = "macos")]
+    {
+        if let Ok(home) = std::env::var("HOME") {
+            return PathBuf::from(home)
+                .join("Library")
+                .join("Application Support")
+                .join("Wordbank")
+                .join("data");
+        }
+    }
+    #[cfg(target_os = "windows")]
+    {
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            return PathBuf::from(local).join("Wordbank").join("data");
+        }
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        if let Ok(xdg) = std::env::var("XDG_DATA_HOME") {
+            return PathBuf::from(xdg).join("wordbank").join("data");
+        }
+        if let Ok(home) = std::env::var("HOME") {
+            return PathBuf::from(home)
+                .join(".local")
+                .join("share")
+                .join("wordbank")
+                .join("data");
+        }
+    }
+    project_root_dir().join("data")
+}
+
+fn ensure_writable_dir(dir: &Path) -> bool {
+    if fs::create_dir_all(dir).is_err() {
+        return false;
+    }
+    let probe = dir.join(".wordbank_write_probe");
+    if fs::write(&probe, b"").is_ok() {
+        let _ = fs::remove_file(&probe);
+        true
+    } else {
+        false
+    }
+}
+
+/// 返回本地 `./data` 数据目录并自动确保可写：
+/// - 优先使用项目根目录或便携目录同级的 `./data/`；
+/// - 若安装在系统只读目录（如 macOS `/Applications` 或 Windows `Program Files`），自动回退到用户应用数据目录。
 pub fn data_dir() -> PathBuf {
-    let dir = project_root_dir().join("data");
-    let _ = fs::create_dir_all(&dir);
-    dir
+    let root = project_root_dir();
+    let is_system_apps = cfg!(target_os = "macos")
+        && (root == Path::new("/Applications")
+            || std::env::var("HOME")
+                .ok()
+                .is_some_and(|h| root == PathBuf::from(h).join("Applications")));
+
+    if !is_system_apps {
+        let local = root.join("data");
+        if ensure_writable_dir(&local) {
+            return local;
+        }
+    }
+
+    let fallback = fallback_user_data_dir();
+    let _ = fs::create_dir_all(&fallback);
+    fallback
 }
 
 /// 返回项目内的 `./data/exports` 导出目录
