@@ -10,6 +10,11 @@ use crate::srs::preview_next_intervals;
 use crate::tts;
 use crate::views::DECK_FILTER_OPTIONS;
 
+#[cfg(target_os = "macos")]
+const UNDO_KEY_LABEL: &str = "⌘Z";
+#[cfg(not(target_os = "macos"))]
+const UNDO_KEY_LABEL: &str = "Ctrl+Z";
+
 pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
     let f = FuiTokens::of(ui);
 
@@ -117,7 +122,7 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                                     .icon(IconName::Undo)
                                     .ghost()
                                     .small()
-                                    .tooltip("撤销上一词 (Ctrl+Z / Backspace)")
+                                    .tooltip(format!("撤销上一词 ({UNDO_KEY_LABEL} / Backspace)"))
                                     .clicked()
                             {
                                 app.undo_last_flashcard();
@@ -160,10 +165,12 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             ui.text(format_args!("本轮已完成 {done} · 剩余 {remaining} 词"))
                                 .text_size(12)
                                 .text_color(f.text_tertiary);
-                            ui.text("Space 翻面 · 1–4 评分 · V 朗读 · D 熟记 · Ctrl+Z 撤销")
-                                .text_size(10.5)
-                                .mono()
-                                .text_color(f.text_tertiary);
+                            ui.text(format_args!(
+                                "Space 翻面 · 1–4 评分 · V 朗读 · D 熟记 · {UNDO_KEY_LABEL} 撤销"
+                            ))
+                            .text_size(10.5)
+                            .mono()
+                            .text_color(f.text_tertiary);
                         });
                     fui::slim_progress(ui, ratio, FuiTone::Accent);
                 });
@@ -198,7 +205,8 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                 }
                 if trigger_master {
                     app.mark_current_flashcard_mastered();
-                    ui.toast("已标记为熟记（Ctrl+Z 可撤销）").success();
+                    ui.toast(format_args!("已标记为熟记（{UNDO_KEY_LABEL} 可撤销）"))
+                        .success();
                     return;
                 }
                 if let Some(rating) = trigger_rating {
@@ -276,7 +284,10 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                                     .clicked()
                                 {
                                     app.mark_current_flashcard_mastered();
-                                    ui.toast("已标记为熟记（Ctrl+Z 可撤销）").success();
+                                    ui.toast(format_args!(
+                                        "已标记为熟记（{UNDO_KEY_LABEL} 可撤销）"
+                                    ))
+                                    .success();
                                     return;
                                 }
                                 let star_label = if rec.starred { "已收藏" } else { "收藏" };
@@ -388,13 +399,13 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             });
                     } else {
                         ui.scroll().fill().children(|ui| {
-                            ui.column().w_fill().px(26).py(20).gap(14).children(|ui| {
+                            ui.column().w_fill().px(22).py(14).gap(10).children(|ui| {
                                 // 词头 + 朗读按钮 + 核心释义
                                 ui.container(
                                     Style::column()
                                         .w_fill()
-                                        .p(18)
-                                        .gap(6)
+                                        .p(14)
+                                        .gap(5)
                                         .rounded(f.radius_row)
                                         .bg(f.bg_card_inner),
                                 )
@@ -432,8 +443,8 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                                 ui.container(
                                     Style::column()
                                         .w_fill()
-                                        .gap(6)
-                                        .p(16)
+                                        .gap(5)
+                                        .p(14)
                                         .rounded(f.radius_row)
                                         .bg(f.bg_card_inner),
                                 )
@@ -526,8 +537,13 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             .justify_center()
                             .items_center()
                             .children(|ui| {
+                                let reveal_label = match app.state.settings.card_mode {
+                                    CardPromptMode::ContextSentence => "显示单词与释义",
+                                    CardPromptMode::ZhToEn => "显示英文与例句",
+                                    CardPromptMode::EnToZh => "显示释义与例句",
+                                };
                                 if ui
-                                    .button("显示释义与例句")
+                                    .button(reveal_label)
                                     .icon(IconName::Eye)
                                     .primary()
                                     .clicked()

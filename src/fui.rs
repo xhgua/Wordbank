@@ -609,7 +609,8 @@ pub fn badge(ui: &mut Ui<'_>, text: impl Display, tone: FuiTone) {
     let (bg, ink, _) = f.tone_colors(tone);
     let st = Style::row()
         .h(20)
-        .px(7)
+        .pl(8)
+        .pr(9)
         .items_center()
         .rounded(f.radius_indicator)
         .bg(bg);
@@ -627,7 +628,8 @@ pub fn dot_badge(ui: &mut Ui<'_>, text: impl Display, tone: FuiTone) {
     let (bg, ink, dot) = f.tone_colors(tone);
     let st = Style::row()
         .h(20)
-        .px(7)
+        .pl(7)
+        .pr(9)
         .gap(5)
         .items_center()
         .rounded(f.radius_indicator)

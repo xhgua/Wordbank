@@ -248,15 +248,19 @@ mod tests {
 
     #[test]
     fn test_macos_traffic_lights_layout_and_dynamic_avoidance() {
-        // 无交通灯（Windows / Linux / macOS 全屏）保持标准 14px 左边距
+        // 无交通灯（Windows / Linux / macOS 全屏）保持标准 56px 折叠轨与 14px 左边距
+        assert_eq!(app::collapsed_rail_width(0.0), 56.0);
         assert_eq!(app::top_bar_left_padding(0.0, 196.0), 14.0);
         assert_eq!(app::top_bar_left_padding(0.0, 56.0), 14.0);
+
+        // macOS 一体标题栏下折叠侧栏完整容纳交通灯（避免纵向分界线切过绿灯）
+        let mac_collapsed_w = app::collapsed_rail_width(78.0);
+        assert!(mac_collapsed_w >= 78.0, "mac_collapsed_w={mac_collapsed_w}");
 
         // macOS 展开侧边栏（196px）：交通灯完全位于侧栏内，右侧顶栏保持 14px
         assert_eq!(app::top_bar_left_padding(78.0, 196.0), 14.0);
 
-        // macOS 折叠侧边栏（56px）：交通灯右缘 78px 超出侧栏+分界线（57px），右侧顶栏动态避让至 29px
-        // （实际起点 57 + 29 = 86px >= 78 + 8px）
+        // 若侧栏宽度小于交通灯右缘（如 56px），右侧顶栏动态避让至 29px（57 + 29 = 86px >= 78 + 8px）
         let collapsed_pl = app::top_bar_left_padding(78.0, 56.0);
         assert!((collapsed_pl - 29.0).abs() < 0.01, "collapsed_pl={collapsed_pl}");
         assert!(56.0 + 1.0 + collapsed_pl >= 78.0 + 8.0);

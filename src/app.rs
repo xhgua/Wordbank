@@ -740,6 +740,16 @@ impl WordbankApp {
     }
 }
 
+/// 侧边栏折叠态宽度：macOS 一体标题栏下需完整容纳左上角三色交通灯，避免纵向分界线切过绿灯；
+/// Windows / Linux 与 macOS 全屏下保持紧凑的 56px 图标轨。
+pub(crate) fn collapsed_rail_width(traffic_lights_right: f32) -> f32 {
+    if traffic_lights_right > 0.0 {
+        traffic_lights_right.max(76.0)
+    } else {
+        56.0
+    }
+}
+
 /// 计算右侧顶栏左侧内边距：当 macOS 交通灯区域超出当前侧边栏宽度（如侧栏折叠时）动态避让，
 /// 确保折叠按钮与页面标题绝不被左上角红黄绿按钮遮挡；其余情况保持标准 14px 左边距。
 pub(crate) fn top_bar_left_padding(traffic_lights_right: f32, rail_w: f32) -> f32 {
@@ -811,13 +821,14 @@ impl App for WordbankApp {
             top_bar_h
         };
 
-        // 侧栏展开/折叠丝滑缓动（56px <-> 196px 连续过渡）
+        // 侧栏展开/折叠丝滑缓动（macOS 交通灯模式下收起至可完整容纳三灯的宽度，避免分界线切过绿灯）
+        let min_rail_w = collapsed_rail_width(bar_insets.left);
         let sidebar_t = ui.animate_with(
             "sidebar_open",
             if collapsed { 0.0 } else { 1.0 },
             fui::motion_smooth(),
         );
-        let rail_w = 56.0 + (196.0 - 56.0) * sidebar_t;
+        let rail_w = min_rail_w + (196.0 - min_rail_w) * sidebar_t;
         let show_labels = sidebar_t > 0.35;
         let label_alpha = ((sidebar_t - 0.35) / 0.65).clamp(0.0, 1.0);
         let right_top_pl = top_bar_left_padding(bar_insets.left, rail_w);
@@ -1061,11 +1072,15 @@ impl App for WordbankApp {
                             } else {
                                 IconName::Sidebar
                             };
+                            #[cfg(target_os = "macos")]
+                            let sb_tip = "折叠/展开侧边栏 (⌘B)";
+                            #[cfg(not(target_os = "macos"))]
+                            let sb_tip = "折叠/展开侧边栏 (Ctrl+B)";
                             if fui::icon_action_btn(
                                 ui,
                                 "toggle_rail",
                                 sb_icon,
-                                "折叠/展开侧边栏 (Ctrl+B)",
+                                sb_tip,
                                 collapsed,
                             ) {
                                 self.state.settings.sidebar_collapsed =

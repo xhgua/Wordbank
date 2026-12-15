@@ -12,6 +12,7 @@ const SWATCH_SIDE: f32 = 30.0;
 
 struct ColorSwatch {
     color: Color,
+    border: Color,
     selected: bool,
 }
 
@@ -26,6 +27,12 @@ impl Widget for ColorSwatch {
             };
             let side = SWATCH_SIDE - 2.0 * inset;
             p.rounded(Rect::new(inset, inset, side, side), side * 0.5, self.color);
+            p.circle(
+                (SWATCH_SIDE * 0.5, SWATCH_SIDE * 0.5),
+                side * 0.5,
+                1.0,
+                self.border,
+            );
             if self.selected {
                 let ring = p.theme().foreground;
                 p.circle(
@@ -51,9 +58,9 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
     let f = FuiTokens::of(ui);
 
     ui.scroll().fill().children(|ui| {
-        ui.column().w_fill().px(28).py(20).children(|ui| {
+        ui.column().w_fill().px(28).py(14).children(|ui| {
             fui::centered_stage(ui, 800.0, |ui| {
-                ui.column().w_fill().gap(18).children(|ui| {
+                ui.column().w_fill().gap(12).children(|ui| {
                     // 1. 学习计划
             let goal_badge = format!(
                 "新学 {} · 复习 {}",
@@ -67,7 +74,7 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                     fui::badge(ui, &goal_badge, FuiTone::Accent);
                 },
                 |ui| {
-                    ui.column().w_fill().gap(14).children(|ui| {
+                    ui.column().w_fill().gap(10).children(|ui| {
                         ui.column().w_fill().gap(6).children(|ui| {
                             ui.row()
                                 .w_fill()
@@ -196,8 +203,14 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                                 ui.text("强调色").text_size(11.5).text_color(f.text_tertiary);
                                 ui.row().gap(8).items_center().flex_wrap().children(|ui| {
                                     for (idx, &(hex, name)) in ACCENT_PALETTE.iter().enumerate() {
+                                        let swatch_hex = if f.is_dark && idx == 1 {
+                                            0xd6d1c7
+                                        } else {
+                                            hex
+                                        };
                                         let sw = ColorSwatch {
-                                            color: Color::hex(hex),
+                                            color: Color::hex(swatch_hex),
+                                            border: f.border_strong,
                                             selected: app.state.settings.accent_index == idx,
                                         };
                                         if ui.add(sw).tooltip(name).clicked() {

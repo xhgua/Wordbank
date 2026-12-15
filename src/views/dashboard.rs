@@ -62,8 +62,8 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                 metrics.mastered_count as f32 * 100.0 / metrics.total_words as f32
             };
 
-            // 2. 四项核心指标（宽松留白）
-            ui.grid(196).gap(16).children(|ui| {
+            // 2. 四项核心指标（最小窗口 1000px 下也保持整齐 4 列，避免 3+1 孤儿卡片）
+            ui.grid(165).gap(14).children(|ui| {
                 fui::metric_card(
                     ui,
                     "TODAY",
@@ -170,7 +170,7 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                                         .selectable();
                                     ui.text(format_args!("词根巧记：{}", featured.morphology))
                                         .text_size(12)
-                                        .text_color(f.accent_text);
+                                        .text_color(f.text_secondary);
                                 });
 
                                 ui.row().gap(8).items_center().children(|ui| {
@@ -390,14 +390,32 @@ fn divided_visual_right(
             let prev_hov: Option<usize> = ui.local("heat_hov_idx", || None);
             let mut now_hov: Option<usize> = None;
 
-            // 12 列 × 7 行独立原生交互小方块：光标滑过任意方块即刻触发 CPUI 原生重绘，无需点击即可实时跟随
+            // 左侧星期坐标 + 12 列 × 7 行独立原生交互小方块
             ui.row()
                 .w_fill()
                 .py(6)
                 .justify_center()
                 .items_center()
                 .children(|ui| {
-                    ui.row().gap(5).children(|ui| {
+                    ui.row().gap(6).items_center().children(|ui| {
+                        ui.column().gap(5).children(|ui| {
+                            for (row, label) in
+                                ["一", "", "三", "", "五", "", "日"].iter().enumerate()
+                            {
+                                let _ = row;
+                                ui.container(
+                                    Style::row().w(14).h(16).items_center().justify_end(),
+                                )
+                                .children(|ui| {
+                                    if !label.is_empty() {
+                                        ui.text(*label)
+                                            .text_size(9.5)
+                                            .text_color(f.text_tertiary);
+                                    }
+                                });
+                            }
+                        });
+                        ui.row().gap(5).children(|ui| {
                         for col in 0..12usize {
                             ui.column().gap(5).children(|ui| {
                                 for row in 0..7usize {
@@ -444,6 +462,7 @@ fn divided_visual_right(
                                 }
                             });
                         }
+                        });
                     });
                 });
 
@@ -484,7 +503,16 @@ fn divided_visual_right(
                             } else {
                                 f.bg_track.mix(f.accent, mix_amt)
                             };
-                            ui.container(Style::default().size(11, 11).rounded(3).bg(c));
+                            let st = if mix_amt < 0.05 {
+                                Style::default()
+                                    .size(11, 11)
+                                    .rounded(3)
+                                    .bg(c)
+                                    .border(1.0, f.border_strong)
+                            } else {
+                                Style::default().size(11, 11).rounded(3).bg(c)
+                            };
+                            ui.container(st);
                         }
                         ui.text("多").text_size(10.5).text_color(f.text_tertiary);
                     });

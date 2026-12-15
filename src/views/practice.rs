@@ -54,10 +54,15 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                                     .mono()
                                     .text_color(f.text_secondary);
                                 }
+                                let combo_tone = if app.practice_combo >= 2 {
+                                    FuiTone::Warning
+                                } else {
+                                    FuiTone::Neutral
+                                };
                                 fui::dot_badge(
                                     ui,
                                     format_args!("连击 ×{}", app.practice_combo),
-                                    FuiTone::Warning,
+                                    combo_tone,
                                 );
                             });
                         });
@@ -173,7 +178,7 @@ fn show_round_summary(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             .text_size(11.5)
                             .font_weight(FontWeight(600))
                             .text_color(f.text_tertiary);
-                        for wid in &wrong_ids {
+                        for (idx, wid) in wrong_ids.iter().enumerate() {
                             if let Some(w) = app.words.iter().find(|x| &x.id == wid) {
                                 ui.row()
                                     .w_fill()
@@ -198,7 +203,7 @@ fn show_round_summary(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                                                 .truncate();
                                             if fui::icon_action_btn(
                                                 ui,
-                                                ("sum_spk", w.word.len()),
+                                                ("sum_spk", idx),
                                                 IconName::VolumeHigh,
                                                 "朗读",
                                                 false,

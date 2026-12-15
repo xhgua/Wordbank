@@ -94,27 +94,40 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
         }
     }
 
-    ui.column().fill().px(28).pt(14).pb(16).gap(14).children(|ui| {
-        // 顶部统一检索与操作条（顶栏已标「词库」，去掉重复大标题，工具按钮统一轻质感）
-        ui.row()
-            .w_fill()
-            .justify_between()
-            .items_center()
-            .flex_wrap()
-            .gap(10)
-            .children(|ui| {
-                ui.row()
-                    .gap(8)
-                    .items_center()
-                    .flex_wrap()
-                    .children(|ui| {
-                        ui.text_input(&mut app.lexicon_query)
-                            .placeholder("搜索单词、释义或词根…")
-                            .icon(IconName::Search)
-                            .clearable()
-                            .w(240);
-                        ui.select(&mut app.lexicon_deck_filter, &DECK_FILTER_OPTIONS)
-                            .w(150);
+    let narrow = ui.available_width() < 880.0;
+    let page_px = if narrow { 20 } else { 28 };
+    let search_w = if narrow { 172 } else { 240 };
+    let deck_w = if narrow { 126 } else { 150 };
+    let detail_w = if narrow { 286 } else { 336 };
+    let split_gap = if narrow { 14 } else { 20 };
+
+    ui.column()
+        .fill()
+        .px(page_px)
+        .pt(14)
+        .pb(16)
+        .gap(12)
+        .children(|ui| {
+            // 顶部统一检索与操作条（窄屏收紧控件宽度，保持单行不折行）
+            ui.row()
+                .w_fill()
+                .justify_between()
+                .items_center()
+                .flex_wrap()
+                .gap(8)
+                .children(|ui| {
+                    ui.row()
+                        .gap(if narrow { 6 } else { 8 })
+                        .items_center()
+                        .flex_wrap()
+                        .children(|ui| {
+                            ui.text_input(&mut app.lexicon_query)
+                                .placeholder("搜索单词、释义或词根…")
+                                .icon(IconName::Search)
+                                .clearable()
+                                .w(search_w);
+                            ui.select(&mut app.lexicon_deck_filter, &DECK_FILTER_OPTIONS)
+                                .w(deck_w);
                         ui.segmented(&mut app.lexicon_stage_filter)
                             .small()
                             .children(|g| {
@@ -161,13 +174,13 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                 });
             });
 
-        // 左右分栏：左侧精简 4 列词表（去除低密度「错次」列，留出充裕释义宽度与底边缓冲），右侧微升层详情卡
-        ui.row().fill().gap(20).items_stretch().children(|ui| {
+        // 左右分栏：左侧精简 4 列词表（窄屏自适应收紧固定列宽，确保核心释义可读），右侧微升层详情卡
+        ui.row().fill().gap(split_gap).items_stretch().children(|ui| {
             ui.column().fill().pb(4).children(|ui| {
                 let columns = [
-                    TableColumn::new("单词").w(140).sortable(),
-                    TableColumn::new("等级").w(66).sortable(),
-                    TableColumn::new("状态").w(92).sortable(),
+                    TableColumn::new("单词").w(if narrow { 116 } else { 140 }).sortable(),
+                    TableColumn::new("等级").w(if narrow { 56 } else { 66 }).sortable(),
+                    TableColumn::new("状态").w(if narrow { 74 } else { 92 }).sortable(),
                     TableColumn::new("核心释义"),
                 ];
 
@@ -208,29 +221,37 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                 }
             });
 
-            // 右侧词条详情（暗夜模式略亮于画布，浅色模式柔和暖雾）
+            // 右侧词条详情（上方可滚动内容 + 底部常驻主操作坞，避免核心按钮被滚动截断）
             ui.container(
                 Style::column()
-                    .w(336)
+                    .w(detail_w)
                     .h_fill()
                     .bg(f.bg_card)
-                    .rounded(f.radius_surface),
+                    .rounded(f.radius_surface)
+                    .overflow_hidden(),
             )
             .children(|ui| {
-                ui.scroll().fill().px(20).pt(18).pb(28).gap(12).children(|ui| {
-                    let selected_word = app
-                        .selected_lexicon_word_id
-                        .as_ref()
-                        .and_then(|id| app.words.iter().find(|w| &w.id == id))
-                        .cloned();
+                let selected_word = app
+                    .selected_lexicon_word_id
+                    .as_ref()
+                    .and_then(|id| app.words.iter().find(|w| &w.id == id))
+                    .cloned();
 
-                    let Some(word) = selected_word else {
-                        ui.empty("点击左侧任意单词查看解析")
-                            .icon(IconName::WholeWord);
-                        return;
-                    };
+                let Some(word) = selected_word else {
+                    ui.column()
+                        .fill()
+                        .justify_center()
+                        .items_center()
+                        .children(|ui| {
+                            ui.empty("点击左侧任意单词查看解析")
+                                .icon(IconName::WholeWord);
+                        });
+                    return;
+                };
 
-                    let rec = app.state.records.get(&word.id).cloned().unwrap_or_default();
+                let rec = app.state.records.get(&word.id).cloned().unwrap_or_default();
+
+                ui.scroll().fill().px(18).pt(16).pb(16).gap(10).children(|ui| {
 
                     ui.row()
                         .w_fill()
@@ -294,7 +315,7 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
 
                     detail_block(ui, "词根词缀与助记", &word.morphology, f.text_primary);
                     if !word.collocations.is_empty() {
-                        detail_block(ui, "高频真题搭配", &word.collocations, f.accent_text);
+                        detail_block(ui, "高频真题搭配", &word.collocations, f.text_secondary);
                     }
                     ui.column().gap(4).children(|ui| {
                         ui.text("真题双语例句")
@@ -311,7 +332,7 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             .selectable();
                     });
                     if !word.confusables.is_empty() {
-                        detail_block(ui, "近义与易混辨析", &word.confusables, f.accent_text);
+                        detail_block(ui, "近义与易混辨析", &word.confusables, f.text_secondary);
                     }
 
                     fui::hairline_h(ui);
@@ -361,8 +382,19 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             app.update_user_note(&word.id, note_buf);
                         }
                     });
+                });
 
-                    ui.row().w_fill().gap(6).flex_wrap().children(|ui| {
+                fui::hairline_h(ui);
+
+                // 底部常驻主操作坞（不随正文滚出视口）
+                ui.row()
+                    .w_fill()
+                    .px(16)
+                    .py(10)
+                    .gap(6)
+                    .flex_wrap()
+                    .items_center()
+                    .children(|ui| {
                         if ui
                             .button("立即背诵")
                             .icon(IconName::Layers)
@@ -423,7 +455,6 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             }
                         }
                     });
-                });
             });
         });
     });
