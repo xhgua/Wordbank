@@ -228,16 +228,25 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                         .flex_wrap()
                         .gap(8)
                         .children(|ui| {
-                            ui.row().gap(8).items_center().flex_wrap().children(|ui| {
-                                ui.text(format_args!(
-                                    "{} · {} · {} · 复习 {} 次",
-                                    word.deck.short_label(),
-                                    word.topic,
-                                    rec.stage().label(),
-                                    rec.total_reviews
-                                ))
-                                .text_size(11.5)
-                                .text_color(f.text_tertiary);
+                            ui.row().gap(10).items_center().flex_wrap().children(|ui| {
+                                ui.row().gap(6).items_center().flex_wrap().children(|ui| {
+                                    let dot_color = f.text_tertiary.alpha(0.55);
+                                    ui.text(word.deck.short_label())
+                                        .text_size(12)
+                                        .text_color(f.text_tertiary);
+                                    ui.text("·").text_size(12).text_color(dot_color);
+                                    ui.text(&word.topic)
+                                        .text_size(12)
+                                        .text_color(f.text_tertiary);
+                                    ui.text("·").text_size(12).text_color(dot_color);
+                                    ui.text(rec.stage().label())
+                                        .text_size(12)
+                                        .text_color(f.text_tertiary);
+                                    ui.text("·").text_size(12).text_color(dot_color);
+                                    ui.text(format_args!("复习 {} 次", rec.total_reviews))
+                                        .text_size(12)
+                                        .text_color(f.text_tertiary);
+                                });
                                 if rec.lapses > 0 {
                                     fui::badge(
                                         ui,

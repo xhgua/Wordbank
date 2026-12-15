@@ -609,7 +609,7 @@ pub fn badge(ui: &mut Ui<'_>, text: impl Display, tone: FuiTone) {
     let (bg, ink, _) = f.tone_colors(tone);
     let st = Style::row()
         .h(20)
-        .px(6)
+        .px(7)
         .items_center()
         .rounded(f.radius_indicator)
         .bg(bg);
