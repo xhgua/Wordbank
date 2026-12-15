@@ -246,6 +246,37 @@ mod tests {
         ctx.frame(&mut target, &mut app);
     }
 
+    #[test]
+    fn test_macos_traffic_lights_layout_and_dynamic_avoidance() {
+        // 无交通灯（Windows / Linux / macOS 全屏）保持标准 14px 左边距
+        assert_eq!(app::top_bar_left_padding(0.0, 196.0), 14.0);
+        assert_eq!(app::top_bar_left_padding(0.0, 56.0), 14.0);
+
+        // macOS 展开侧边栏（196px）：交通灯完全位于侧栏内，右侧顶栏保持 14px
+        assert_eq!(app::top_bar_left_padding(78.0, 196.0), 14.0);
+
+        // macOS 折叠侧边栏（56px）：交通灯右缘 78px 超出侧栏+分界线（57px），右侧顶栏动态避让至 29px
+        // （实际起点 57 + 29 = 86px >= 78 + 8px）
+        let collapsed_pl = app::top_bar_left_padding(78.0, 56.0);
+        assert!((collapsed_pl - 29.0).abs() < 0.01, "collapsed_pl={collapsed_pl}");
+        assert!(56.0 + 1.0 + collapsed_pl >= 78.0 + 8.0);
+
+        // 模拟 macOS 一体标题栏离屏渲染（展开 & 折叠双态）
+        let _restore = StateRestore::new();
+        let fonts = fonts::build_font_set();
+        let mut target =
+            Offscreen::with_fonts(1180.0, 780.0, 1.0, &fonts).expect("创建 macOS 离屏渲染器");
+        let mut ctx = Context::new(Theme::light());
+        ctx.set_title_bar_insets(cpui::TitleBarInsets::new(78.0, 0.0, 28.0));
+        let mut app = WordbankApp::new();
+        app.state.settings.sidebar_collapsed = false;
+        ctx.frame(&mut target, &mut app);
+        app.state.settings.sidebar_collapsed = true;
+        ctx.frame(&mut target, &mut app);
+        let snap = target.snapshot();
+        assert_eq!((snap.width, snap.height), (1180, 780));
+    }
+
     /// 生成全部页面的离屏快照，供设计走查与回归比对使用：
     /// `cargo test dump_ui_snapshots -- --ignored --nocapture`
     #[test]

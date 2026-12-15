@@ -121,12 +121,12 @@ do_status() {
 }
 
 do_pull() {
-  echo "==> 拉取 $REMOTE/$BRANCH（rebase + autostash）..."
+  echo "==> 拉取 ${REMOTE}/${BRANCH}（rebase + autostash）..."
   git fetch "$REMOTE" --prune
   if git rev-parse --verify "$REMOTE/$BRANCH" >/dev/null 2>&1; then
     git pull --rebase --autostash "$REMOTE" "$BRANCH"
   else
-    echo "ℹ️  远端尚无 $REMOTE/$BRANCH，跳过 pull。"
+    echo "ℹ️  远端尚无 ${REMOTE}/${BRANCH}，跳过 pull。"
   fi
   if [ "$RUN_TEST_ON_PULL" -eq 1 ]; then
     run_tests

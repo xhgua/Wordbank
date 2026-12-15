@@ -740,6 +740,20 @@ impl WordbankApp {
     }
 }
 
+/// 计算右侧顶栏左侧内边距：当 macOS 交通灯区域超出当前侧边栏宽度（如侧栏折叠时）动态避让，
+/// 确保折叠按钮与页面标题绝不被左上角红黄绿按钮遮挡；其余情况保持标准 14px 左边距。
+pub(crate) fn top_bar_left_padding(traffic_lights_right: f32, rail_w: f32) -> f32 {
+    const BASE_PAD: f32 = 14.0;
+    const HAIRLINE_W: f32 = 1.0;
+    const CLEARANCE: f32 = 8.0;
+    if traffic_lights_right <= 0.0 {
+        return BASE_PAD;
+    }
+    let min_x = traffic_lights_right + CLEARANCE;
+    let right_origin_x = rail_w + HAIRLINE_W;
+    (min_x - right_origin_x).max(BASE_PAD)
+}
+
 /// 顶部标题栏页面名称
 fn page_breadcrumb(page: NavPage) -> &'static str {
     match page {
@@ -788,7 +802,14 @@ impl App for WordbankApp {
         #[cfg(not(target_os = "macos"))]
         let maximized = ui.window_maximized();
         let bar_insets = ui.title_bar_insets();
+        let has_mac_traffic_lights = bar_insets.left > 0.0;
         let top_bar_h = bar_insets.height.max(44.0);
+        let traffic_row_h = bar_insets.height.max(32.0);
+        let brand_row_h = if has_mac_traffic_lights {
+            38.0
+        } else {
+            top_bar_h
+        };
 
         // 侧栏展开/折叠丝滑缓动（56px <-> 196px 连续过渡）
         let sidebar_t = ui.animate_with(
@@ -799,6 +820,7 @@ impl App for WordbankApp {
         let rail_w = 56.0 + (196.0 - 56.0) * sidebar_t;
         let show_labels = sidebar_t > 0.35;
         let label_alpha = ((sidebar_t - 0.35) / 0.65).clamp(0.0, 1.0);
+        let right_top_pl = top_bar_left_padding(bar_insets.left, rail_w);
 
         // 整窗根布局：左侧柔和微色调侧轨（无多余十字交叉边框）+ 右侧纯净画布与轻盈无框顶栏
         ui.row().fill().bg(f.bg_primary).children(|ui| {
@@ -810,24 +832,25 @@ impl App for WordbankApp {
                     .bg(f.bg_sidebar),
             )
             .children(|ui| {
-                // 品牌槽（macOS 一体标题栏下自动避让左上角红黄绿三色交通灯，Windows 下齐平 44px）
-                let left_pad = if bar_insets.left > 0.0 {
-                    bar_insets.left + 8.0
-                } else {
-                    16.0
-                };
+                // macOS 一体标题栏下顶部留出交通灯专属可拖拽行，避免展开或折叠时与品牌图标重叠
+                if has_mac_traffic_lights {
+                    ui.container(Style::row().w_fill().h(traffic_row_h))
+                        .drag_window();
+                }
+
+                // 品牌行：macOS 下移至交通灯下方并左对齐，Windows / 全屏下与顶栏齐平 44px
                 let brand_slot = if show_labels {
                     Style::row()
                         .w_fill()
-                        .h(top_bar_h)
-                        .pl(left_pad)
+                        .h(brand_row_h)
+                        .pl(16)
                         .pr(12)
                         .gap(10)
                         .items_center()
                 } else {
                     Style::row()
                         .w_fill()
-                        .h(top_bar_h)
+                        .h(brand_row_h)
                         .justify_center()
                         .items_center()
                 };
@@ -1026,7 +1049,7 @@ impl App for WordbankApp {
                 ui.row()
                     .w_fill()
                     .h(top_bar_h)
-                    .pl(14)
+                    .pl(right_top_pl)
                     .pr(bar_insets.right)
                     .justify_between()
                     .items_center()
