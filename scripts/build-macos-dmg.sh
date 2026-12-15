@@ -22,12 +22,23 @@ mkdir -p "$STAGE_DIR"
 cp -R "$APP_DIR" "$STAGE_DIR/Wordbank.app"
 ln -s /Applications "$STAGE_DIR/Applications"
 
-hdiutil create \
-  -volname "Wordbank" \
-  -srcfolder "$STAGE_DIR" \
-  -ov \
-  -format UDZO \
-  "$DMG_PATH"
+# GitHub Actions macOS 节点上 hdiutil 偶发 Resource busy，最多重试 3 次
+for attempt in 1 2 3; do
+  if hdiutil create \
+    -volname "Wordbank" \
+    -srcfolder "$STAGE_DIR" \
+    -ov \
+    -format UDZO \
+    "$DMG_PATH"; then
+    break
+  fi
+  if [ "$attempt" -eq 3 ]; then
+    echo "❌ hdiutil create 连续失败" >&2
+    exit 1
+  fi
+  echo "⚠️  hdiutil 暂忙，3 秒后重试（第 ${attempt}/3 次）..."
+  sleep 3
+done
 
 rm -rf "$STAGE_DIR"
 
