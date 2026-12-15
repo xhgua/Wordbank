@@ -2,18 +2,18 @@
 
 use crate::models::{DeckLevel, WordEntry};
 
-struct RawWord {
-    word: &'static str,
-    phonetic: &'static str,
-    meaning_zh: &'static str,
-    meaning_en: &'static str,
-    morphology: &'static str,
-    collocations: &'static str,
-    example_en: &'static str,
-    example_zh: &'static str,
-    confusables: &'static str,
-    deck: DeckLevel,
-    topic: &'static str,
+pub(crate) struct RawWord {
+    pub(crate) word: &'static str,
+    pub(crate) phonetic: &'static str,
+    pub(crate) meaning_zh: &'static str,
+    pub(crate) meaning_en: &'static str,
+    pub(crate) morphology: &'static str,
+    pub(crate) collocations: &'static str,
+    pub(crate) example_en: &'static str,
+    pub(crate) example_zh: &'static str,
+    pub(crate) confusables: &'static str,
+    pub(crate) deck: DeckLevel,
+    pub(crate) topic: &'static str,
 }
 
 const BUILTIN_RAW_WORDS: &[RawWord] = &[
@@ -2184,6 +2184,9 @@ const BUILTIN_RAW_WORDS: &[RawWord] = &[
 pub fn builtin_words() -> Vec<WordEntry> {
     BUILTIN_RAW_WORDS
         .iter()
+        .chain(crate::lexicon_cet4_ext::EXTRA_CET4_WORDS.iter())
+        .chain(crate::lexicon_cet6_ext::EXTRA_CET6_WORDS.iter())
+        .chain(crate::lexicon_academic_ext::EXTRA_ACADEMIC_WORDS.iter())
         .map(|r| WordEntry {
             id: r.word.to_lowercase(),
             word: r.word.to_string(),

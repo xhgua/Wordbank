@@ -7,6 +7,9 @@ mod app;
 mod fonts;
 mod fui;
 mod lexicon;
+mod lexicon_academic_ext;
+mod lexicon_cet4_ext;
+mod lexicon_cet6_ext;
 mod models;
 mod srs;
 mod storage;
@@ -88,11 +91,19 @@ mod tests {
     #[test]
     fn test_lexicon_integrity_and_blanking() {
         let words = lexicon::builtin_words();
-        assert!(words.len() >= 90, "内置四六级与学术核心词库应足够充实");
+        assert!(words.len() >= 360, "内置四六级与学术核心词库应足够充实（当前 {} 词）", words.len());
+        let mut seen_ids = std::collections::HashSet::new();
         for w in &words {
+            assert!(
+                seen_ids.insert(w.id.clone()),
+                "内置词库存在重复词条 id：`{}`",
+                w.id
+            );
             assert!(!w.word.is_empty());
             assert!(!w.phonetic.is_empty());
             assert!(!w.meaning_zh.is_empty());
+            assert!(!w.morphology.is_empty());
+            assert!(!w.collocations.is_empty());
             assert!(
                 !w.meaning_zh.contains("(/"),
                 "词条 `{}` 的中文释义不应内嵌音标：{}",
