@@ -1,0 +1,20 @@
+# Rust build artifacts & packaged bundles
+/target
+/dist
+
+# Local runtime study data (auto-created at runtime; keep out of Git to avoid cross-device conflicts)
+/data/
+
+# OS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+desktop.ini
+
+# Editor / IDE temporary files
+*.swp
+*.swo
+*~
+.vscode/settings.json

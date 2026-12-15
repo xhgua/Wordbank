@@ -1,0 +1,13 @@
+Fragments Sans 0.2
+
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+Copyright (c) 2026 Fragments contributors, for the Fragments Sans modifications.
+
+Fragments Sans is a modified version of Inter 4.1, built from Inter's Glyphs
+source (https://github.com/rsms/inter/tree/v4.1) with a documented set of
+outline changes. The original authors do not endorse this derivative. The
+reserved font name "Inter" is not used by any installable name in this family.
+
+This font development package, including derivative font binaries, design/build
+source, tests, documentation, and specimen, is distributed under the SIL Open
+Font License, Version 1.1. See OFL.txt for the complete license text.

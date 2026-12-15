@@ -1,0 +1,41 @@
+name: Build Dual-Platform Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Wordbank.app
+        run: bash scripts/build-macos-app.sh
+      - name: Archive macOS bundle
+        run: cd dist && zip -r Wordbank-macOS.zip Wordbank.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wordbank-macOS
+          path: dist/Wordbank-macOS.zip
+
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build wordbank.exe
+        run: cargo build --release
+      - name: Package Windows zip
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/Wordbank-Windows-x64/assets | Out-Null
+          Copy-Item target/release/wordbank.exe dist/Wordbank-Windows-x64/wordbank.exe
+          Copy-Item -Recurse assets/fonts dist/Wordbank-Windows-x64/assets/fonts
+          Compress-Archive -Path dist/Wordbank-Windows-x64 -DestinationPath dist/Wordbank-Windows-x64.zip -Force
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Wordbank-Windows-x64
+          path: dist/Wordbank-Windows-x64.zip
