@@ -2180,26 +2180,35 @@ const BUILTIN_RAW_WORDS: &[RawWord] = &[
     },
 ];
 
-/// 返回全部内置精选词条（自动生成规范化小写 id）
+/// 返回全部内置精选词条（自动生成规范化唯一小写 id）
 pub fn builtin_words() -> Vec<WordEntry> {
     BUILTIN_RAW_WORDS
         .iter()
         .chain(crate::lexicon_cet4_ext::EXTRA_CET4_WORDS.iter())
         .chain(crate::lexicon_cet6_ext::EXTRA_CET6_WORDS.iter())
         .chain(crate::lexicon_academic_ext::EXTRA_ACADEMIC_WORDS.iter())
-        .map(|r| WordEntry {
-            id: r.word.to_lowercase(),
-            word: r.word.to_string(),
-            phonetic: r.phonetic.to_string(),
-            meaning_zh: r.meaning_zh.to_string(),
-            meaning_en: r.meaning_en.to_string(),
-            morphology: r.morphology.to_string(),
-            collocations: r.collocations.to_string(),
-            example_en: r.example_en.to_string(),
-            example_zh: r.example_zh.to_string(),
-            confusables: r.confusables.to_string(),
-            deck: r.deck,
-            topic: r.topic.to_string(),
+        .chain(crate::lexicon_new_eng_u1::NEW_ENG_UNIT1_WORDS.iter())
+        .chain(crate::lexicon_new_eng_u2::NEW_ENG_UNIT2_WORDS.iter())
+        .map(|r| {
+            let id = match r.deck {
+                DeckLevel::NewEngUnit1 => format!("ne1:{}", r.word.to_lowercase()),
+                DeckLevel::NewEngUnit2 => format!("ne2:{}", r.word.to_lowercase()),
+                _ => r.word.to_lowercase(),
+            };
+            WordEntry {
+                id,
+                word: r.word.to_string(),
+                phonetic: r.phonetic.to_string(),
+                meaning_zh: r.meaning_zh.to_string(),
+                meaning_en: r.meaning_en.to_string(),
+                morphology: r.morphology.to_string(),
+                collocations: r.collocations.to_string(),
+                example_en: r.example_en.to_string(),
+                example_zh: r.example_zh.to_string(),
+                confusables: r.confusables.to_string(),
+                deck: r.deck,
+                topic: r.topic.to_string(),
+            }
         })
         .collect()
 }

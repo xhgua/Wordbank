@@ -87,7 +87,7 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                             let mut deck_filter = app.state.settings.active_deck_filter;
                             if ui
                                 .select(&mut deck_filter, &DECK_FILTER_OPTIONS)
-                                .w(152)
+                                .w(188)
                                 .changed()
                             {
                                 app.state.settings.active_deck_filter = deck_filter;

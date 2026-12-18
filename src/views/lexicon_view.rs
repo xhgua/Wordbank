@@ -60,7 +60,12 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
                 let lapses = rec.map_or(0, |r| r.lapses);
                 (st, lapses)
             }),
-            _ => filtered_indices.sort_by(|&a, &b| app.words[a].id.cmp(&app.words[b].id)),
+            _ => filtered_indices.sort_by(|&a, &b| {
+                app.words[a]
+                    .word
+                    .to_lowercase()
+                    .cmp(&app.words[b].word.to_lowercase())
+            }),
         }
         if sort.direction == SortDirection::Descending {
             filtered_indices.reverse();
@@ -96,8 +101,8 @@ pub fn show(app: &mut WordbankApp, ui: &mut Ui<'_>) {
 
     let narrow = ui.available_width() < 880.0;
     let page_px = if narrow { 20 } else { 28 };
-    let search_w = if narrow { 172 } else { 240 };
-    let deck_w = if narrow { 126 } else { 150 };
+    let search_w = if narrow { 156 } else { 220 };
+    let deck_w = if narrow { 148 } else { 184 };
     let detail_w = if narrow { 286 } else { 336 };
     let split_gap = if narrow { 14 } else { 20 };
 

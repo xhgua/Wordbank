@@ -10,6 +10,8 @@ mod lexicon;
 mod lexicon_academic_ext;
 mod lexicon_cet4_ext;
 mod lexicon_cet6_ext;
+mod lexicon_new_eng_u1;
+mod lexicon_new_eng_u2;
 mod models;
 mod srs;
 mod storage;
@@ -91,7 +93,11 @@ mod tests {
     #[test]
     fn test_lexicon_integrity_and_blanking() {
         let words = lexicon::builtin_words();
-        assert!(words.len() >= 360, "内置四六级与学术核心词库应足够充实（当前 {} 词）", words.len());
+        assert!(words.len() >= 570, "内置词库（含新工科大学英语 Unit1/Unit2）应足够充实（当前 {} 词）", words.len());
+        let u1_count = words.iter().filter(|w| w.deck == crate::models::DeckLevel::NewEngUnit1).count();
+        let u2_count = words.iter().filter(|w| w.deck == crate::models::DeckLevel::NewEngUnit2).count();
+        assert_eq!(u1_count, 92, "新工科大学英语 Unit1 应包含全部 92 词");
+        assert_eq!(u2_count, 113, "新工科大学英语 Unit2 应包含全部 113 词");
         let mut seen_ids = std::collections::HashSet::new();
         for w in &words {
             assert!(

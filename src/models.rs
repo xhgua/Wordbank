@@ -11,6 +11,8 @@ pub enum DeckLevel {
     Cet4,
     Cet6,
     Academic,
+    NewEngUnit1,
+    NewEngUnit2,
     Custom,
 }
 
@@ -20,6 +22,8 @@ impl DeckLevel {
             DeckLevel::Cet4 => "CET-4",
             DeckLevel::Cet6 => "CET-6",
             DeckLevel::Academic => "学术高频",
+            DeckLevel::NewEngUnit1 => "新工科 U1",
+            DeckLevel::NewEngUnit2 => "新工科 U2",
             DeckLevel::Custom => "自定义",
         }
     }
@@ -55,9 +59,35 @@ pub struct WordEntry {
 }
 
 impl WordEntry {
-    /// 将例句中的目标单词（含常见词尾变形）挖空，用于语境猜词与完形拼写训练
+    /// 将例句中的目标单词或词组（含常见词尾变形及括号缩写）挖空，用于语境猜词与完形拼写训练
     pub fn blanked_example(&self) -> String {
-        let target = self.word.to_lowercase();
+        // 去掉类似 "artificial intelligence (AI)" 中的括号缩写部分，提取核心词/词组
+        let base_word = self
+            .word
+            .split('(')
+            .next()
+            .unwrap_or(&self.word)
+            .trim();
+        let target = base_word.to_lowercase();
+
+        // 1. 多词词组：按不区分大小写的连续子串挖空（支持末尾复数 s）
+        if target.contains(' ') {
+            let lower_ex = self.example_en.to_lowercase();
+            if let Some(pos) = lower_ex.find(&target) {
+                let mut end = pos + target.len();
+                let bytes = self.example_en.as_bytes();
+                while end < bytes.len() && bytes[end].is_ascii_alphabetic() {
+                    end += 1;
+                }
+                return format!(
+                    "{}______{}",
+                    &self.example_en[..pos],
+                    &self.example_en[end..]
+                );
+            }
+        }
+
+        // 2. 单词（含连字符复合词）：按词干前缀匹配挖空
         let stem = if target.len() > 4 && (target.ends_with('e') || target.ends_with('y')) {
             &target[..target.len() - 1]
         } else {
@@ -69,7 +99,7 @@ impl WordEntry {
             .map(|token| {
                 let clean: String = token
                     .chars()
-                    .filter(|c| c.is_ascii_alphabetic() || *c == '-')
+                    .filter(|c| c.is_alphabetic() || *c == '-')
                     .collect::<String>()
                     .to_lowercase();
                 if clean == target
@@ -77,12 +107,12 @@ impl WordEntry {
                 {
                     let prefix_punct: String = token
                         .chars()
-                        .take_while(|c| !c.is_ascii_alphabetic())
+                        .take_while(|c| !c.is_alphabetic())
                         .collect();
                     let suffix_punct: String = token
                         .chars()
                         .rev()
-                        .take_while(|c| !c.is_ascii_alphabetic())
+                        .take_while(|c| !c.is_alphabetic())
                         .collect::<Vec<_>>()
                         .into_iter()
                         .rev()
