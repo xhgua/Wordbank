@@ -117,7 +117,7 @@ pub fn preview_next_intervals(rec: Option<&SrsRecord>) -> [String; 4] {
 }
 
 /// 按所选词书范围筛选词条
-/// filter_idx: 0=全部, 1=CET-4, 2=CET-6, 3=学术高频, 4=生词本, 5=高频错词, 6=自定义词库, 7=新工科U1, 8=新工科U2
+/// filter_idx: 0=全部, 1=CET-4, 2=CET-6, 3=学术高频, 4=生词本, 5=高频错词, 6=自定义词库, 7..=14=新工科 U1..U8
 pub fn word_matches_deck_filter(
     word: &WordEntry,
     filter_idx: usize,
@@ -132,6 +132,12 @@ pub fn word_matches_deck_filter(
         6 => word.deck == DeckLevel::Custom,
         7 => word.deck == DeckLevel::NewEngUnit1,
         8 => word.deck == DeckLevel::NewEngUnit2,
+        9 => word.deck == DeckLevel::NewEngUnit3,
+        10 => word.deck == DeckLevel::NewEngUnit4,
+        11 => word.deck == DeckLevel::NewEngUnit5,
+        12 => word.deck == DeckLevel::NewEngUnit6,
+        13 => word.deck == DeckLevel::NewEngUnit7,
+        14 => word.deck == DeckLevel::NewEngUnit8,
         _ => true,
     }
 }

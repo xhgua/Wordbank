@@ -13,6 +13,12 @@ pub enum DeckLevel {
     Academic,
     NewEngUnit1,
     NewEngUnit2,
+    NewEngUnit3,
+    NewEngUnit4,
+    NewEngUnit5,
+    NewEngUnit6,
+    NewEngUnit7,
+    NewEngUnit8,
     Custom,
 }
 
@@ -24,6 +30,12 @@ impl DeckLevel {
             DeckLevel::Academic => "学术高频",
             DeckLevel::NewEngUnit1 => "新工科 U1",
             DeckLevel::NewEngUnit2 => "新工科 U2",
+            DeckLevel::NewEngUnit3 => "新工科 U3",
+            DeckLevel::NewEngUnit4 => "新工科 U4",
+            DeckLevel::NewEngUnit5 => "新工科 U5",
+            DeckLevel::NewEngUnit6 => "新工科 U6",
+            DeckLevel::NewEngUnit7 => "新工科 U7",
+            DeckLevel::NewEngUnit8 => "新工科 U8",
             DeckLevel::Custom => "自定义",
         }
     }
@@ -103,6 +115,7 @@ impl WordEntry {
                     .collect::<String>()
                     .to_lowercase();
                 if clean == target
+                    || (target.starts_with('-') && clean.ends_with(&target))
                     || (stem.len() >= 4 && clean.starts_with(stem) && clean.len() <= stem.len() + 4)
                 {
                     let prefix_punct: String = token

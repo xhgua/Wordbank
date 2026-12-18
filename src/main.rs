@@ -12,6 +12,12 @@ mod lexicon_cet4_ext;
 mod lexicon_cet6_ext;
 mod lexicon_new_eng_u1;
 mod lexicon_new_eng_u2;
+mod lexicon_new_eng_u3;
+mod lexicon_new_eng_u4;
+mod lexicon_new_eng_u5;
+mod lexicon_new_eng_u6;
+mod lexicon_new_eng_u7;
+mod lexicon_new_eng_u8;
 mod models;
 mod srs;
 mod storage;
@@ -93,11 +99,20 @@ mod tests {
     #[test]
     fn test_lexicon_integrity_and_blanking() {
         let words = lexicon::builtin_words();
-        assert!(words.len() >= 570, "内置词库（含新工科大学英语 Unit1/Unit2）应足够充实（当前 {} 词）", words.len());
-        let u1_count = words.iter().filter(|w| w.deck == crate::models::DeckLevel::NewEngUnit1).count();
-        let u2_count = words.iter().filter(|w| w.deck == crate::models::DeckLevel::NewEngUnit2).count();
-        assert_eq!(u1_count, 92, "新工科大学英语 Unit1 应包含全部 92 词");
-        assert_eq!(u2_count, 113, "新工科大学英语 Unit2 应包含全部 113 词");
+        assert!(words.len() >= 1110, "内置词库（含新工科大学英语 Unit1-Unit8）应足够充实（当前 {} 词）", words.len());
+        for (deck, expected) in [
+            (crate::models::DeckLevel::NewEngUnit1, 92usize),
+            (crate::models::DeckLevel::NewEngUnit2, 113),
+            (crate::models::DeckLevel::NewEngUnit3, 105),
+            (crate::models::DeckLevel::NewEngUnit4, 90),
+            (crate::models::DeckLevel::NewEngUnit5, 89),
+            (crate::models::DeckLevel::NewEngUnit6, 91),
+            (crate::models::DeckLevel::NewEngUnit7, 90),
+            (crate::models::DeckLevel::NewEngUnit8, 75),
+        ] {
+            let cnt = words.iter().filter(|w| w.deck == deck).count();
+            assert_eq!(cnt, expected, "{:?} 词数不匹配", deck);
+        }
         let mut seen_ids = std::collections::HashSet::new();
         for w in &words {
             assert!(

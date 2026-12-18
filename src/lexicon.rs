@@ -2189,10 +2189,22 @@ pub fn builtin_words() -> Vec<WordEntry> {
         .chain(crate::lexicon_academic_ext::EXTRA_ACADEMIC_WORDS.iter())
         .chain(crate::lexicon_new_eng_u1::NEW_ENG_UNIT1_WORDS.iter())
         .chain(crate::lexicon_new_eng_u2::NEW_ENG_UNIT2_WORDS.iter())
+        .chain(crate::lexicon_new_eng_u3::NEW_ENG_UNIT3_WORDS.iter())
+        .chain(crate::lexicon_new_eng_u4::NEW_ENG_UNIT4_WORDS.iter())
+        .chain(crate::lexicon_new_eng_u5::NEW_ENG_UNIT5_WORDS.iter())
+        .chain(crate::lexicon_new_eng_u6::NEW_ENG_UNIT6_WORDS.iter())
+        .chain(crate::lexicon_new_eng_u7::NEW_ENG_UNIT7_WORDS.iter())
+        .chain(crate::lexicon_new_eng_u8::NEW_ENG_UNIT8_WORDS.iter())
         .map(|r| {
             let id = match r.deck {
                 DeckLevel::NewEngUnit1 => format!("ne1:{}", r.word.to_lowercase()),
                 DeckLevel::NewEngUnit2 => format!("ne2:{}", r.word.to_lowercase()),
+                DeckLevel::NewEngUnit3 => format!("ne3:{}", r.word.to_lowercase()),
+                DeckLevel::NewEngUnit4 => format!("ne4:{}", r.word.to_lowercase()),
+                DeckLevel::NewEngUnit5 => format!("ne5:{}", r.word.to_lowercase()),
+                DeckLevel::NewEngUnit6 => format!("ne6:{}", r.word.to_lowercase()),
+                DeckLevel::NewEngUnit7 => format!("ne7:{}", r.word.to_lowercase()),
+                DeckLevel::NewEngUnit8 => format!("ne8:{}", r.word.to_lowercase()),
                 _ => r.word.to_lowercase(),
             };
             WordEntry {
